@@ -26,7 +26,9 @@ if ( function_exists( 'groups_get_groups' ) ) {
 			<?php if ( $groups ) : ?>
 				<div class="yh-cards">
 					<?php foreach ( $groups as $g ) : ?>
-						<a class="yh-card" href="<?php echo esc_url( bp_get_group_permalink( $g ) ); ?>">
+						<a class="yh-card yh-card-pic" href="<?php echo esc_url( bp_get_group_permalink( $g ) ); ?>">
+							<?php $yh_av = function_exists( 'bp_attachments_get_attachment' ) ? bp_attachments_get_attachment( 'url', array( 'object_dir' => 'groups', 'item_id' => $g->id ) ) : ''; if ( ! $yh_av ) { $yh_av = bp_core_fetch_avatar( array( 'item_id' => $g->id, 'object' => 'group', 'type' => 'full', 'html' => false ) ); } ?>
+							<?php if ( $yh_av ) : ?><img class="yh-card-img" src="<?php echo esc_url( $yh_av ); ?>" alt="" loading="lazy"><?php endif; ?>
 							<span class="yh-card-kick">Member group</span>
 							<span class="yh-card-title"><?php echo esc_html( $g->name ); ?></span>
 							<span class="yh-card-dek"><?php echo esc_html( wp_trim_words( wp_strip_all_tags( $g->description ), 18 ) ); ?></span>

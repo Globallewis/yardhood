@@ -814,3 +814,7 @@ body.yardhood #header-cover-image.has-default{background:linear-gradient(rgba(59
 body.yardhood .primary-menu .hideshow .sub-menu,body.yardhood #primary-navbar .sub-menu{background:#FFFBF4!important;border:1px solid #E0D2BE!important;border-radius:10px!important;box-shadow:0 10px 30px rgba(59,30,53,.15)!important;}
 body.yardhood .primary-menu .hideshow .sub-menu a,body.yardhood #primary-navbar .sub-menu a{font-family:'DM Sans',sans-serif!important;color:#3B1E35!important;font-weight:600!important;}
 body.yardhood .primary-menu .hideshow .sub-menu a:hover,body.yardhood #primary-navbar .sub-menu a:hover{background:#F1E4CF!important;}
+
+/* Nov 24: member group cards in The Hood carry a picture */
+.yh-card.yh-card-pic{padding-top:0!important;overflow:hidden;}
+.yh-card-pic .yh-card-img{display:block;width:calc(100% + 44px);max-width:none;margin:0 -22px 14px;height:150px;object-fit:cover;}

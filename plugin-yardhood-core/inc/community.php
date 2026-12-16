@@ -28,6 +28,27 @@ add_action( 'bp_groups_register_group_types', function () {
 } );
 
 // New groups made by members default to the member type.
+/* Tag member groups as soon as they exist, even if the host leaves the setup steps early. */
+add_action( 'groups_created_group', function ( $group_id ) {
+	if ( function_exists( 'bp_groups_get_group_type' ) && ! bp_groups_get_group_type( $group_id ) ) {
+		bp_groups_set_group_type( $group_id, 'member' );
+	}
+}, 20 );
+
+/* One time: tag any existing groups that missed it. */
+add_action( 'admin_init', function () {
+	if ( get_option( 'yh_member_type_backfill_v1' ) || ! function_exists( 'groups_get_groups' ) || ! function_exists( 'bp_groups_set_group_type' ) ) {
+		return;
+	}
+	$res = groups_get_groups( array( 'per_page' => 200, 'show_hidden' => true ) );
+	foreach ( (array) ( $res['groups'] ?? array() ) as $g ) {
+		if ( ! bp_groups_get_group_type( $g->id ) ) {
+			bp_groups_set_group_type( $g->id, 'member' );
+		}
+	}
+	update_option( 'yh_member_type_backfill_v1', 1 );
+} );
+
 add_action( 'groups_group_create_complete', function ( $group_id ) {
 	if ( function_exists( 'bp_groups_get_group_type' ) && ! bp_groups_get_group_type( $group_id ) ) {
 		bp_groups_set_group_type( $group_id, 'member' );
@@ -91,11 +112,26 @@ function yh_space_image_for_group( $group_id ) {
 			return yh_img( $s['img'] );
 		}
 	}
-	return '';
+	/* Member groups: a Yardhood photo until the host uploads their own. */
+	$pool = array( 'hood-street', 'dinner-table', 'cookout', 'house', 'library', 'cover' );
+	return yh_img( $pool[ (int) $group_id % count( $pool ) ] );
+}
+
+/* True when the host uploaded their own group photo. */
+function yh_group_has_own_avatar( $group_id ) {
+	$up = function_exists( 'bp_attachments_uploads_dir_get' ) ? bp_attachments_uploads_dir_get() : array();
+	if ( empty( $up['basedir'] ) ) {
+		return false;
+	}
+	$dir = trailingslashit( $up['basedir'] ) . 'group-avatars/' . (int) $group_id;
+	return is_dir( $dir ) && (bool) glob( $dir . '/*-bpfull.*' );
 }
 
 add_filter( 'bp_core_fetch_avatar_url', function ( $url, $params ) {
 	if ( empty( $params['object'] ) || 'group' !== $params['object'] || empty( $params['item_id'] ) ) {
+		return $url;
+	}
+	if ( yh_group_has_own_avatar( (int) $params['item_id'] ) ) {
 		return $url;
 	}
 	if ( $url && false === strpos( $url, 'group-avatar' ) && false === strpos( $url, 'mystery' ) && false === strpos( $url, 'default' ) ) {
@@ -107,6 +143,9 @@ add_filter( 'bp_core_fetch_avatar_url', function ( $url, $params ) {
 
 add_filter( 'bp_core_fetch_avatar', function ( $html, $params ) {
 	if ( empty( $params['object'] ) || 'group' !== $params['object'] || empty( $params['item_id'] ) ) {
+		return $html;
+	}
+	if ( yh_group_has_own_avatar( (int) $params['item_id'] ) ) {
 		return $html;
 	}
 	if ( false === strpos( $html, 'group-avatar' ) && false === strpos( $html, 'mystery' ) && false === strpos( $html, 'default' ) ) {
@@ -207,3 +246,14 @@ function yh_room_intro() {
 }
 add_action( 'bp_before_group_activity_post_form', 'yh_room_intro', 5 );
 add_action( 'bp_before_group_activity_content', 'yh_room_intro', 5 );
+
+/* Phones: the mobile menu gets My Profile and Log out (the desktop profile dropdown is hidden on small screens). yh_mobile_logout */
+add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
+	if ( ! is_user_logged_in() || empty( $args->menu_class ) || false === strpos( (string) $args->menu_class, 'mobile-menu' ) ) {
+		return $items;
+	}
+	$profile = function_exists( 'bp_loggedin_user_domain' ) ? bp_loggedin_user_domain() : admin_url( 'profile.php' );
+	$items  .= '<li class="menu-item yh-m-profile"><a href="' . esc_url( $profile ) . '"><span>My Profile</span></a></li>';
+	$items  .= '<li class="menu-item yh-m-logout"><a href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '"><span>Log out</span></a></li>';
+	return $items;
+}, 20, 2 );
