@@ -257,3 +257,24 @@ add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
 	$items  .= '<li class="menu-item yh-m-logout"><a href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '"><span>Log out</span></a></li>';
 	return $items;
 }, 20, 2 );
+
+/* Admin-only preview of the Yardhood Base theme (our own parent theme, replacing the paid BuddyBoss Theme).
+ * Visit any page with ?yh_base=1 to preview, ?yh_base=0 to stop. Visitors never see it. yh_base_preview */
+add_action( 'setup_theme', function () {
+	if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) || ! is_dir( WP_CONTENT_DIR . '/themes/yardhood-base' ) ) {
+		return;
+	}
+	$on = isset( $_COOKIE['yh_base'] ) && '1' === $_COOKIE['yh_base'];
+	if ( isset( $_GET['yh_base'] ) ) {
+		$on = '1' === $_GET['yh_base'];
+		setcookie( 'yh_base', $on ? '1' : '0', time() + DAY_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
+	}
+	if ( $on ) {
+		add_filter( 'template', function () { return 'yardhood-base'; }, 99 );
+		/* While previewing, show the admin what broke. */
+		if ( isset( $_GET['yh_err'] ) ) {
+			@ini_set( 'display_errors', '1' );
+			add_filter( 'wp_fatal_error_handler_enabled', '__return_false' );
+		}
+	}
+}, 1 );

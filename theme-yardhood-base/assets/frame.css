@@ -1,0 +1,73 @@
+/* Yardhood frame: the base layout the BuddyBoss Theme used to supply.
+   Colors and type come from the brand tokens; assets/yardhood.css layers the magazine look on top. */
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:#F6EFE4;color:#3B1E35;font-family:'DM Sans',system-ui,sans-serif;font-size:16px;line-height:1.6;}
+img,video{max-width:100%;height:auto;}
+a{color:#8E4B2F;}
+a:hover{color:#3B1E35;}
+button,input,select,textarea{font:inherit;}
+.screen-reader-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);}
+.yh-skip:focus{clip:auto;width:auto;height:auto;left:12px;top:12px;z-index:100000;background:#FFFBF4;color:#3B1E35;padding:10px 14px;border-radius:8px;}
+
+/* Header */
+.site-header{position:fixed;top:0;left:0;right:0;z-index:600;background:#3B1E35;}
+body.admin-bar .site-header{top:32px;}
+@media (max-width:782px){body.admin-bar .site-header{top:46px;}}
+.yh-head{display:flex;align-items:center;gap:22px;max-width:1360px;margin:0 auto;padding:0 28px;height:76px;}
+.site-branding{flex:none;}
+.site-title{margin:0;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase;}
+.site-title a{color:#F6EFE4;text-decoration:none;}
+.yh-primary-nav{flex:1;min-width:0;}
+.primary-menu{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:2px;flex-wrap:nowrap;}
+.primary-menu>li{position:relative;}
+.primary-menu>li>a{display:block;color:#F6EFE4;text-decoration:none;white-space:nowrap;}
+.primary-menu .sub-menu{display:none;position:absolute;top:100%;left:0;min-width:200px;list-style:none;margin:6px 0 0;padding:8px;background:#FFFBF4;border:1px solid #E0D2BE;border-radius:10px;box-shadow:0 10px 30px rgba(59,30,53,.15);}
+.primary-menu li:hover>.sub-menu,.primary-menu li:focus-within>.sub-menu{display:block;}
+.primary-menu .sub-menu a{display:block;padding:8px 10px;border-radius:6px;color:#3B1E35;text-decoration:none;font-weight:600;}
+.primary-menu .sub-menu a:hover{background:#F1E4CF;}
+.header-aside{display:flex;align-items:center;gap:6px;margin-left:auto;}
+.yh-head-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;color:#F6EFE4;}
+.yh-head-icon:hover{background:rgba(246,239,228,.1);color:#E3C57A;}
+.yh-badge{position:absolute;top:2px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#C79A3A;color:#3B1E35;font-size:10px;font-weight:700;line-height:17px;text-align:center;}
+.yh-user{position:relative;}
+.yh-user-btn{display:flex;align-items:center;gap:8px;background:none;border:0;color:#F6EFE4;cursor:pointer;padding:4px 6px;border-radius:8px;font-weight:700;font-size:14px;}
+.yh-user-btn:hover{background:rgba(246,239,228,.1);}
+.yh-user-av{width:32px;height:32px;border-radius:50%;}
+.yh-user-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:#FFFBF4;border:1px solid #E0D2BE;border-radius:10px;box-shadow:0 10px 30px rgba(59,30,53,.15);padding:8px;}
+.yh-user-menu ul{list-style:none;margin:0;padding:0;}
+.yh-user-menu a{display:block;padding:8px 10px;border-radius:6px;color:#3B1E35;text-decoration:none;font-weight:600;font-size:14px;}
+.yh-user-menu a:hover{background:#F1E4CF;}
+.yh-user-menu .logout-link{border-top:1px solid #E0D2BE;margin-top:6px;padding-top:6px;}
+.bb-header-buttons{display:flex;gap:8px;}
+.button,a.button{display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;border-radius:8px;border:1.5px solid #3B1E35;background:#3B1E35;color:#F6EFE4;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;}
+.button.outline{background:transparent;color:#3B1E35;}
+.yh-burger{display:none;flex-direction:column;justify-content:center;gap:4px;width:40px;height:40px;background:none;border:0;cursor:pointer;padding:9px;border-radius:8px;}
+.yh-burger span{display:block;height:2px;background:#F6EFE4;border-radius:2px;}
+.yh-mobile-panel{background:#3B1E35;border-top:1px solid #5A3A52;padding:10px 20px 20px;max-height:calc(100vh - 76px);overflow:auto;}
+.yh-mobile-panel ul{list-style:none;margin:0;padding:0;}
+.yh-mobile-panel a{display:block;padding:12px 4px;color:#F6EFE4;text-decoration:none;font-weight:600;border-bottom:1px solid #5A3A52;}
+.yh-mobile-auth{display:flex;gap:10px;margin-top:14px;}
+.yh-mobile-auth .signin{color:#F6EFE4;border-color:#F6EFE4;}
+.yh-mobile-auth .signup{background:#F6EFE4;color:#3B1E35;border-color:#F6EFE4;}
+@media (max-width:1080px){
+	.yh-primary-nav,.yh-user-name,.bb-header-buttons{display:none;}
+	.yh-burger{display:flex;}
+	.yh-head{padding:0 16px;height:64px;gap:10px;}
+	.site-header .site-title{font-size:19px;}
+}
+
+/* Page frame */
+.site-content{padding-top:96px;min-height:70vh;}
+@media (max-width:1080px){.site-content{padding-top:80px;}}
+.site-content>.container{max-width:1360px;margin:0 auto;padding:0 28px;}
+@media (max-width:767px){.site-content>.container{padding:0 16px;}}
+.entry-title{font-family:'Playfair Display',Georgia,serif;font-weight:600;line-height:1.15;}
+.entry-content{max-width:760px;}
+.yh-community .entry-content{max-width:none;}
+
+/* Community screens (members, groups, feed, messages) get a calm card frame */
+.yh-community #buddypress{padding-bottom:48px;}
+.yh-community #buddypress .item-list{list-style:none;padding:0;}
+.yh-community input[type=text],.yh-community input[type=email],.yh-community input[type=password],.yh-community input[type=search],.yh-community input[type=url],.yh-community textarea,.yh-community select{width:100%;max-width:100%;padding:10px 12px;border:1px solid #E0D2BE;border-radius:8px;background:#FFFBF4;color:#3B1E35;}
+.yh-community input:focus,.yh-community textarea:focus,.yh-community select:focus{outline:2px solid #C79A3A;outline-offset:1px;}
