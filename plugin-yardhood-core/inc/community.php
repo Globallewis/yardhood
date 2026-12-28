@@ -101,7 +101,36 @@ add_filter( 'bb_is_readylaunch_enabled', '__return_false', 99 );
 add_filter( 'pre_option_bb_rl_enabled', function ( $pre ) {
 	return ( did_action( 'setup_theme' ) && 'yardhood-base' === get_template() ) ? 1 : $pre;
 } );
-/* Yardhood skin for ReadyLaunch lives on the server copy (wp_head, priority 999): brand tokens, fonts, plum header. */
+
+/* Yardhood skin for the ReadyLaunch community layouts: brand tokens, fonts, plum header. */
+add_action( 'wp_head', function () {
+	if ( 'yardhood-base' !== get_template() ) {
+		return;
+	}
+	echo '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&family=DM+Sans:wght@400;500;600;700&display=swap">';
+	?>
+<style id="yh-rl-skin">
+body.bb-readylaunch-template{
+--bb-rl-font-family-base:'DM Sans',system-ui,sans-serif;
+--bb-rl-primary-color:#3B1E35;--bb-rl-background-brand-primary-color:#3B1E35;--bb-rl-background-brand-primary-hover-color:#4A2840;
+--bb-rl-background-brand-secondary-color:#F1E4CF;--bb-rl-background-brand-secondary-hover-color:#E9D6B8;--bb-rl-background-brand-disabled-color:#9C8494;
+--bb-rl-border-brand-primary-color:#3B1E35;--bb-rl-border-brand-secondary-color:#C79A3A;
+--bb-rl-icon-brand-primary-color:#3B1E35;--bb-rl-icon-brand-secondary-color:#8E4B2F;--bb-rl-icon-brand-disabled-color:#9C8494;--bb-rl-icon-primary-color:#4A2C1D;
+--bb-rl-text-brand-primary-color:#8E4B2F;--bb-rl-text-brand-secondary-color:#3B1E35;--bb-rl-text-secondary-color:#5E4A3F;
+--bb-rl-background-info-primary-color:#3B1E35;--bb-rl-background-info-secondary-color:#F1E4CF;--bb-rl-border-info-primary-color:#3B1E35;--bb-rl-icon-info-primary-color:#3B1E35;
+--bb-rl-background-color:#FFFBF4;--bb-rl-background-secondary-color:#F6EFE4;--bb-rl-background-secondary-hover-color:#F1E4CF;--bb-rl-background-hover-color:#F1E4CF;
+--bb-rl-background-tertiary-color:#E0D2BE;--bb-rl-border-secondary-color:#E0D2BE;
+font-family:'DM Sans',system-ui,sans-serif;color:#3B1E35;background:#F6EFE4;}
+body.bb-readylaunch-template h1,body.bb-readylaunch-template h2,body.bb-readylaunch-template h3,body.bb-readylaunch-template .bb-rl-entry-title,body.bb-readylaunch-template .bb-rl-group-name,body.bb-readylaunch-template .bb-rl-member-name{font-family:'Playfair Display',Georgia,serif;}
+body.bb-readylaunch-template .bb-rl-header{background:#3B1E35;border-bottom:0;}
+body.bb-readylaunch-template .bb-rl-header,body.bb-readylaunch-template .bb-rl-header a,body.bb-readylaunch-template .bb-rl-header i,body.bb-readylaunch-template .bb-rl-header [class*=bb-icons]{color:#F6EFE4;}
+body.bb-readylaunch-template .bb-rl-header .bb-rl-site-title,body.bb-readylaunch-template .bb-rl-header .site-title,body.bb-readylaunch-template .bb-rl-header .bb-rl-logo a{font-family:'Playfair Display',Georgia,serif;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#F6EFE4;}
+body.bb-readylaunch-template .bb-rl-header input[type=search]{background:#4A2840;border-color:#5A3A52;color:#F6EFE4;}
+body.bb-readylaunch-template .bb-rl-header input[type=search]::placeholder{color:#E0D2BE;}
+body.bb-readylaunch-template a{color:#8E4B2F;}
+</style>
+	<?php
+}, 999 );
 
 /* Official spaces use the issue photography until a real avatar or cover is uploaded. */
 function yh_space_image_for_group( $group_id ) {
