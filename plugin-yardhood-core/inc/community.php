@@ -97,6 +97,11 @@ add_action( 'user_register', function ( $user_id ) {
 
 /* Use the Yardhood (BuddyBoss Theme) look on community pages, not ReadyLaunch. */
 add_filter( 'bb_is_readylaunch_enabled', '__return_false', 99 );
+/* On the Yardhood Base preview, use the free Platform's own ReadyLaunch community layouts. */
+add_filter( 'pre_option_bb_rl_enabled', function ( $pre ) {
+	return ( did_action( 'setup_theme' ) && 'yardhood-base' === get_template() ) ? 1 : $pre;
+} );
+/* Yardhood skin for ReadyLaunch lives on the server copy (wp_head, priority 999): brand tokens, fonts, plum header. */
 
 /* Official spaces use the issue photography until a real avatar or cover is uploaded. */
 function yh_space_image_for_group( $group_id ) {
