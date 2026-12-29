@@ -14,6 +14,13 @@ function yh_rl_on() {
 	return did_action( 'setup_theme' ) && 'yardhood-base' === get_template();
 }
 
+/* Preview only: ReadyLaunch's helper functions load before the theme is known, so load them once the preview is on. */
+add_action( 'setup_theme', function () {
+	if ( yh_rl_on() && ! function_exists( 'bb_rl_get_user_social_networks_field_id' ) && defined( 'BP_PLUGIN_DIR' ) && file_exists( BP_PLUGIN_DIR . 'bp-core/bb-core-readylaunch.php' ) ) {
+		require_once BP_PLUGIN_DIR . 'bp-core/bb-core-readylaunch.php';
+	}
+}, 20 );
+
 /* Use the magazine menu (Yardhood Main) in the community header. */
 add_filter( 'pre_option_bb_rl_header_menu', function ( $pre ) {
 	return yh_rl_on() ? 'yardhood-main' : $pre;
@@ -76,6 +83,18 @@ add_action( 'wp_footer', function () {
 		return;
 	}
 	$room = yh_rl_room_facts();
+	$page = array( 'feed' => function_exists( 'bp_is_activity_directory' ) && bp_is_activity_directory() );
+	if ( function_exists( 'bp_is_user' ) && bp_is_user() ) {
+		$uid   = bp_displayed_user_id();
+		$cover = function_exists( 'bp_attachments_get_attachment' ) ? bp_attachments_get_attachment( 'url', array( 'object_dir' => 'members', 'item_id' => $uid ) ) : '';
+		$page['profile'] = array( 'cover' => $cover ? $cover : ( function_exists( 'yh_img' ) ? yh_img( 'house' ) : '' ) );
+	}
+	$top3 = function_exists( 'bp_loggedin_user_domain' ) ? trailingslashit( bp_loggedin_user_domain() ) . 'profile/edit/' : home_url( '/your-yard/' );
+	$page['prompts'] = array(
+		array( 'Show us your plate', home_url( '/groups/sunday-dinner/' ) ),
+		array( 'Drop a track', home_url( '/groups/the-cookout/' ) ),
+		array( 'Your top three', $top3 ),
+	);
 	$host = ( function_exists( 'yh_user_is_host' ) && yh_user_is_host() && function_exists( 'bp_get_groups_directory_permalink' ) )
 		? trailingslashit( bp_get_groups_directory_permalink() ) . 'create/'
 		: home_url( '/the-hood/#host' );
@@ -83,6 +102,34 @@ add_action( 'wp_footer', function () {
 <script id="yh-rl-js">
 (function(){
 	var room = <?php echo wp_json_encode( $room ); ?>;
+	var page = <?php echo wp_json_encode( $page ); ?>;
+	function el(tag, cls, text){ var e = document.createElement(tag); if (cls) { e.className = cls; } if (text) { e.textContent = text; } return e; }
+	/* News Feed: magazine page title and Bring Something to the Table chips. */
+	var feedForm = document.querySelector('#bb-rl-activity-form-placeholder');
+	if (page.feed && feedForm && !document.querySelector('.yh-rl-pagehead')) {
+		var ph = el('header', 'yh-rl-pagehead');
+		ph.appendChild(el('span', 'yh-rl-kick', 'The conversation continues'));
+		ph.appendChild(el('h1', 'yh-rl-h1', 'The Yard is talking.'));
+		ph.appendChild(el('p', 'yh-rl-dek', 'Start with a thought. Leave with three new perspectives.'));
+		feedForm.parentNode.insertBefore(ph, feedForm);
+	}
+	if (feedForm && page.prompts && !document.querySelector('.yh-rl-chips')) {
+		var box = el('div', 'yh-rl-chips');
+		box.appendChild(el('span', 'yh-rl-kick', 'Bring something to the table'));
+		page.prompts.forEach(function(p){ var a = el('a', 'yh-rl-chip', p[0]); a.href = p[1]; box.appendChild(a); });
+		feedForm.parentNode.insertBefore(box, feedForm.nextSibling);
+	}
+	/* Profile: photo banner with the avatar overlapping it, and a kicker over the name. */
+	var pc = document.querySelector('#bb-rl-profile-container');
+	if (page.profile && pc && !document.querySelector('.yh-rl-pcover')) {
+		var c = el('div', 'yh-rl-pcover');
+		if (page.profile.cover) { c.style.backgroundImage = 'url(' + JSON.stringify(page.profile.cover) + ')'; }
+		c.appendChild(el('span', 'yh-rl-pcover-tag', 'A person behind the posts'));
+		pc.parentNode.insertBefore(c, pc);
+		var nm = pc.querySelector('.user-nicename');
+		if (nm && !pc.querySelector('.yh-rl-pkick')) { nm.parentNode.insertBefore(el('span', 'yh-rl-kick yh-rl-pkick', 'Member profile'), nm); }
+		document.body.classList.add('yh-rl-profile');
+	}
 	/* Room banner: kicker, title and purpose on the photo. */
 	var cover = document.querySelector('.bb-rl-group-cover #header-cover-image');
 	if (room && cover && !cover.querySelector('.yh-rl-hero')) {
@@ -203,7 +250,32 @@ body.bb-readylaunch-template .yh-room-intro-d{grid-area:d;font-size:14px;color:#
 body.bb-readylaunch-template .yh-room-intro-next::after{content:"RSVP \2192";grid-area:btn;background:#3B1E35;color:#F6EFE4;font-weight:700;font-size:14px;padding:11px 18px;border-radius:8px;}
 body.bb-readylaunch-template .yh-room-intro-join{flex-basis:100%;margin:0;font-size:14px;color:#5E4A3F;}
 
+/* Shared magazine labels */
+body.bb-readylaunch-template .yh-rl-kick{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#C79A3A;margin-bottom:6px;}
+/* News Feed page title and prompt chips */
+body.bb-readylaunch-template .yh-rl-pagehead{margin:8px 0 22px;}
+body.bb-readylaunch-template .yh-rl-h1{font-family:'Playfair Display',Georgia,serif!important;font-weight:700;font-size:clamp(32px,3.4vw,46px);line-height:1.05;color:#4A2C1D!important;margin:0 0 8px;}
+body.bb-readylaunch-template .yh-rl-dek{font-size:16px;color:#5E4A3F;margin:0;}
+body.bb-readylaunch-template .yh-rl-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;margin:10px 0 14px;background:#FFFBF4;border:1px solid #E0D2BE;border-radius:12px;}
+body.bb-readylaunch-template .yh-rl-chips .yh-rl-kick{flex-basis:100%;margin:0 0 2px;}
+body.bb-readylaunch-template .yh-rl-chip{display:inline-block;padding:7px 12px;border:1px solid #E0D2BE;border-radius:999px;background:#F6EFE4;color:#4A2C1D!important;font-size:13px;font-weight:600;text-decoration:none!important;}
+body.bb-readylaunch-template .yh-rl-chip:hover{border-color:#C79A3A;background:#F1E4CF;}
+/* Activity cards */
+body.bb-readylaunch-template .bb-rl-activity-list>li{background:#FFFBF4;border:1px solid #E0D2BE;border-radius:12px;}
+body.bb-readylaunch-template .bb-rl-activity-form-placeholder{background:#FFFBF4;border:1px solid #E0D2BE;border-radius:12px;}
+/* Profile banner */
+body.yh-rl-profile .yh-rl-pcover{position:relative;height:220px;border-radius:14px 14px 0 0;background:#3B1E35 center/cover no-repeat;}
+body.yh-rl-profile .yh-rl-pcover-tag{position:absolute;left:18px;top:16px;background:rgba(59,30,53,.82);color:#F6EFE4;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:6px 10px;border-radius:6px;}
+body.yh-rl-profile #bb-rl-profile-container{border-radius:0 0 14px 14px;margin-top:0;border-top:0;}
+body.yh-rl-profile .bb-rl-profile-avatar{margin-top:-70px;}
+body.yh-rl-profile .bb-rl-profile-avatar img{border:4px solid #C79A3A;border-radius:50%;background:#FFFBF4;}
+body.yh-rl-profile .user-nicename{font-family:'Playfair Display',Georgia,serif!important;font-weight:700;font-size:34px;color:#4A2C1D!important;}
+/* Messages */
+body.bb-readylaunch-template .bp-messages-container,body.bb-readylaunch-template .bb-rl-messages-wrap{background:#FFFBF4;}
+body.bb-readylaunch-template #send_message_form button[type=submit],body.bb-readylaunch-template .bb-rl-message-send,body.bb-readylaunch-template #bp-message-content .bp-message-content-send{background:#3B1E35!important;color:#F6EFE4!important;border-radius:8px;}
+
 @media (max-width:800px){
+	body.yh-rl-profile .yh-rl-pcover{height:160px;}
 	body.yh-rl-room .bb-rl-group-cover #header-cover-image,body.yh-rl-room .bb-rl-group-cover #header-cover-image .header-cover-img{min-height:220px;height:220px;}
 	body.yh-rl-room .yh-rl-hero{left:18px;right:18px;bottom:16px;}
 	body.yh-rl-room .yh-rl-hero-p{font-size:14px;}
