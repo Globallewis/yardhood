@@ -102,9 +102,9 @@ add_filter( 'pre_option_bb_rl_enabled', function ( $pre ) {
 	return ( did_action( 'setup_theme' ) && 'yardhood-base' === get_template() ) ? 1 : $pre;
 } );
 
-/* Yardhood skin for the ReadyLaunch community layouts: brand tokens, fonts, plum header. */
+/* Yardhood skin for the ReadyLaunch community layouts (superseded by inc/rl-skin.php when present). */
 add_action( 'wp_head', function () {
-	if ( 'yardhood-base' !== get_template() ) {
+	if ( function_exists( 'yh_rl_on' ) || 'yardhood-base' !== get_template() ) {
 		return;
 	}
 	echo '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&family=DM+Sans:wght@400;500;600;700&display=swap">';

@@ -30,6 +30,10 @@ require_once YH_DIR . 'inc/perspectives.php';
 require_once YH_DIR . 'inc/seed-launch.php';
 require_once YH_DIR . 'inc/engage.php';
 require_once YH_DIR . 'inc/diag.php';
+if ( file_exists( YH_DIR . 'inc/rl-skin.php' ) ) {
+	require_once YH_DIR . 'inc/rl-skin.php';
+}
+require_once YH_DIR . 'inc/security.php';
 
 register_activation_hook( __FILE__, function () {
 	yh_register_events_cpt();
